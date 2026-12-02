@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <style>
+    body{font-family:'Microsoft YaHei',sans-serif;width:310px;margin:0;padding:20px;background:#f5f8fc;color:#263650}
+    h1{font-size:18px;margin:0 0 8px}h1 small{font-size:11px;color:#6f8199;font-weight:600;margin-left:6px}p{font-size:13px;color:#5f7088;line-height:1.6;margin:0 0 16px}
+    .card{background:white;border:1px solid #e5ecf4;border-radius:10px;padding:13px;margin-bottom:13px;font-size:13px;line-height:1.7;white-space:pre-line}
+    button{width:100%;border:0;border-radius:8px;padding:11px;background:#2d6deb;color:white;font-size:14px;font-weight:700;cursor:pointer}
+    button:disabled{opacity:.55}.secondary{background:#e8f0ff;color:#245cad;margin-top:9px}.subhead{font-size:14px;font-weight:700;margin:18px 0 8px}small{color:#667892}
+  </style>
+</head>
+<body>
+  <h1>锦仓报价雷达 <small id="version"></small></h1>
+  <p>读取已登录浏览器中的懂车帝具体年款、配置和店铺报价。采集约需几分钟，期间会使用临时标签页。</p>
+  <div class="card" id="status">等待采集…</div>
+  <button id="collect">重试缓存 / 采集懂车帝</button>
+  <div class="subhead">上海竞店</div>
+  <div class="card" id="discovery">尚未查找竞店。</div>
+  <button class="secondary" id="discover">查找懂车帝竞店</button>
+  <button class="secondary" id="copy-discovery" hidden>复制查找结果</button>
+  <script src="popup.js"></script>
+</body>
+</html>

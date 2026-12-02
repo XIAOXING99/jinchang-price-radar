@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "锦仓报价雷达 · 懂车帝采集",
+  "description": "使用已登录的 Edge 或 Chrome 浏览器采集懂车帝店铺公开展示的具体年款、配置和报价，并同步到本机报价雷达。",
+  "version": "0.5.6",
+  "permissions": ["alarms", "tabs", "scripting", "storage"],
+  "host_permissions": ["https://www.dongchedi.com/*", "http://127.0.0.1:8675/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_popup": "popup.html", "default_title": "锦仓报价雷达" }
+}

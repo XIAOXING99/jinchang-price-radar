@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101d35">
+  <title>锦仓报价雷达 · 上海广汽传祺</title>
+  <meta name="description" content="上海锦仓店广汽传祺垂媒报价监测与竞店对比">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/details.css">
+  <link rel="stylesheet" href="/readability.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-logo"><span></span><span></span><span></span></div><div><strong>锦仓报价雷达</strong><small>JIN CANG · PRICE INTELLIGENCE</small></div></div>
+      <div class="side-caption">工作空间</div>
+      <nav class="nav" aria-label="主导航">
+        <button class="nav-item active" data-view="overview"><span class="nav-icon">▦</span> 运营总览</button>
+        <button class="nav-item" data-view="compare"><span class="nav-icon">≋</span> 报价对比</button>
+        <button class="nav-item" data-view="ranking"><span class="nav-icon">№</span> 市场排名</button>
+        <button class="nav-item" data-view="consistency"><span class="nav-icon">◎</span> 平台一致性</button>
+        <button class="nav-item" data-view="sources"><span class="nav-icon">◫</span> 采集状态</button>
+        <button class="nav-item" data-view="settings"><span class="nav-icon">⚙</span> 监测设置</button>
+      </nav>
+      <div class="side-bottom"><div class="side-dot"></div><div><strong>上海锦仓店</strong><span>广汽传祺 · 上海市场</span></div></div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="breadcrumb">价格监测 <span>/</span> <b id="breadcrumb-current">运营总览</b></div><div class="top-actions"><span class="today" id="today"></span><a class="button button-ghost" href="/api/export.csv">↓ 导出报价</a><button class="button button-primary" id="sync-button">↻ 立即采集</button></div></header>
+
+      <section class="view" id="view-overview">
+        <div class="hero"><div class="hero-copy"><div class="eyebrow"><span class="pulse"></span> SHANGHAI · GAC TRUMPCHI</div><h1>每一笔报价，<br><em>都看得更清楚。</em></h1><p>聚合懂车帝、易车、汽车之家公开展示的锦仓店与上海竞店报价，及时发现价格差异。</p><div class="hero-meta"><span id="hero-sync">等待首次采集</span><span class="hero-separator"></span><span>自动巡检 <b id="hero-interval">每 360 分钟</b></span></div></div><div class="hero-art" aria-hidden="true"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="radar-ring ring-1"></div><div class="radar-ring ring-2"></div><div class="radar-ring ring-3"></div><div class="radar-core">¥</div><div class="radar-tag tag-a">GS4 <b>报价监测中</b></div><div class="radar-tag tag-b">M8 <b>持续更新</b></div></div></div>
+        <div class="stat-grid" id="stat-grid"></div>
+        <div class="content-grid"><section class="panel comparison-panel"><div class="section-head"><div><div class="section-kicker">PRICE WATCH</div><h2>重点报价对比</h2><p>相同车型及配置，比较本店和其它上海店铺的公开报价</p></div><button class="text-link" data-view="compare">查看全部 →</button></div><div id="overview-table"></div></section><section class="side-stack"><div class="panel source-panel"><div class="section-head compact"><div><div class="section-kicker">DATA SOURCES</div><h2>平台采集</h2></div><button class="text-link" data-view="sources">详情 →</button></div><div id="overview-sources"></div></div><div class="panel changes-panel"><div class="section-head compact"><div><div class="section-kicker">LATEST MOVES</div><h2>最近价格变动</h2></div></div><div id="overview-changes"></div></div></section></div>
+      </section>
+
+      <section class="view hidden" id="view-compare"><div class="page-head"><div><div class="section-kicker">COMPARE PRICES</div><h1>报价对比</h1><p>先选车系，再统一查看懂车帝、易车和汽车之家的锦仓报价与上海竞店差价。</p></div><div class="page-head-pill" id="model-scope-pill">上海 · 全部车型</div></div><div class="panel filter-panel"><div class="filters"><label class="search-wrap"><span>⌕</span><input id="search-input" type="search" placeholder="搜索配置或店铺"></label><label class="filter-select model-filter-wrap"><span>车型</span><select id="model-filter" aria-label="选择车型"><option value="all">全部车型</option></select></label><select id="platform-filter" aria-label="筛选平台"><option value="all">全部平台</option><option value="yiche">易车</option><option value="autohome">汽车之家</option><option value="dongchedi">懂车帝</option></select><select id="status-filter" aria-label="筛选状态"><option value="all">全部状态</option><option value="alert">竞店更低</option><option value="aligned">报价接近</option><option value="lower">本店更低</option><option value="unmatched">暂无同款</option></select></div><div class="table-count" id="table-count"></div></div><div class="panel full-table grouped-table-panel"><div id="compare-table"></div></div></section>
+
+      <section class="view hidden" id="view-ranking"><div class="page-head"><div><div class="section-kicker">MARKET PRICE RANKING</div><h1>锦仓店市场价格排名</h1><p>在同一平台内，按完全相同的车型配置比较上海锦仓店与授权竞店公开报价；不同平台的价格口径不会混排。</p></div><div class="page-head-pill" id="ranking-scope-pill">上海锦仓店 · 全部车型</div></div><div class="ranking-stat-grid" id="ranking-stats"></div><div class="panel filter-panel"><div class="filters"><label class="search-wrap"><span>⌕</span><input id="ranking-search" type="search" placeholder="搜索车型或配置"></label><label class="filter-select"><span>车型</span><select id="ranking-model-filter" aria-label="选择排名车型"><option value="all">全部车型</option></select></label><select id="ranking-platform-filter" aria-label="筛选排名平台"><option value="all">全部平台</option><option value="yiche">易车</option><option value="autohome">汽车之家</option><option value="dongchedi">懂车帝</option></select><select id="ranking-status-filter" aria-label="筛选排名状态"><option value="all">全部状态</option><option value="attention">需要关注</option><option value="close">接近最低</option><option value="leading">最低或并列最低</option><option value="unmatched">暂无竞店同款</option><option value="stale">数据已过期</option></select></div><div class="table-count" id="ranking-count"></div></div><div class="panel ranking-table-panel"><div id="ranking-table"></div></div><div class="notice ranking-notice"><b>排名口径</b><span>同一配置仅在其所属平台内排名；锦仓店报价与竞店报价均取最新一条。同价并列第 1，差额达到监测阈值时标为“需要关注”。</span></div></section>
+
+      <section class="view hidden" id="view-consistency"><div class="page-head"><div><div class="section-kicker">PLATFORM CONSISTENCY</div><h1>本店跨平台一致性</h1><p>核对上海锦仓店同一配置在三个平台的公开报价；仅将标准化后完全相同的配置归并，名称不同会保留为未匹配。</p></div><div class="page-head-pill" id="consistency-scope-pill">上海锦仓店 · 全部车型</div></div><div class="consistency-stat-grid" id="consistency-stats"></div><div class="panel filter-panel"><div class="filters"><label class="search-wrap"><span>⌕</span><input id="consistency-search" type="search" placeholder="搜索车型或配置"></label><label class="filter-select"><span>车型</span><select id="consistency-model-filter" aria-label="选择一致性车型"><option value="all">全部车型</option></select></label><select id="consistency-status-filter" aria-label="筛选一致性状态"><option value="all">全部状态</option><option value="different">存在价差</option><option value="aligned">报价一致</option><option value="incomplete">缺失或未匹配</option><option value="stale">数据已过期</option></select></div><div class="table-count" id="consistency-count"></div></div><div class="panel consistency-table-panel"><div id="consistency-table"></div></div></section>
+
+      <section class="view hidden" id="view-sources"><div class="page-head"><div><div class="section-kicker">COLLECTION HEALTH</div><h1>采集状态</h1><p>每家店铺的最近采集结果、报价数量与失败原因都在这里。</p></div></div><div id="source-overview" class="source-summary"></div><div class="panel"><div class="section-head compact"><div><h2>店铺采集明细</h2><p>采集失败时保留上次成功报价，并显示采集时间。</p></div></div><div id="source-list"></div></div><div class="panel run-panel"><div class="section-head compact"><div><h2>运行记录</h2></div></div><div id="run-list"></div></div></section>
+
+      <section class="view hidden" id="view-settings"><div class="page-head"><div><div class="section-kicker">MONITOR SETTINGS</div><h1>监测设置</h1><p>调整差价提醒、采集周期和上海竞店范围。</p></div></div><div class="settings-grid"><div class="panel settings-card"><h2>比较规则</h2><p class="muted">当其它店铺同款配置比锦仓店低于此差额时标为异常。</p><div class="field"><label for="threshold-input">差价提醒阈值</label><div class="input-suffix"><input id="threshold-input" type="number" min="0" max="100000" step="100"><span>元</span></div></div><div class="field"><label for="interval-input">自动采集间隔</label><div class="input-suffix"><input id="interval-input" type="number" min="5" max="4320" step="1"><span>分钟</span></div></div><button class="button button-primary" id="save-settings">保存设置</button></div><div class="panel settings-card"><h2>增加监测店铺</h2><p class="muted">易车和汽车之家的上海授权 4S 店会在采集时自动发现；也可手动添加平台店铺。</p><div class="field"><label for="dealer-platform">平台</label><select id="dealer-platform"><option value="yiche">易车</option><option value="autohome">汽车之家</option><option value="dongchedi">懂车帝</option></select></div><div class="field"><label for="dealer-name">店铺名称</label><input id="dealer-name" placeholder="例如：上海某某店"></div><div class="field"><label for="dealer-id">店铺 ID</label><input id="dealer-id" inputmode="numeric" placeholder="店铺主页网址中的数字"></div><button class="button button-dark" id="add-dealer">添加店铺</button></div></div><div class="panel settings-dealers"><div class="section-head compact"><div><h2>当前监测店铺</h2><p>易车和汽车之家按上海授权 4S 店名单自动补充。</p></div></div><div id="dealer-list"></div></div><div class="notice"><b>关于报价口径</b><span>这里只比较网页公开展示的报价，不包含询底价、金融/置换附加条件或实际成交价。若车型名称不同，系统不会自动判定为同一配置。</span></div></section>
+      <footer class="footer">锦仓报价雷达 <span>·</span> 仅供内部运营核对 <span>·</span> 数据以各平台原始页面为准</footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
