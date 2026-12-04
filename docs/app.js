@@ -11,6 +11,7 @@ const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '
 const formatPrice = yuan => yuan == null ? '—' : `${(yuan / 10000).toFixed(2)}万`;
 const formatYuan = yuan => `${Math.abs(yuan).toLocaleString('zh-CN')}元`;
 const timeText = iso => iso ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '尚未采集';
+const fullTimeText = iso => iso ? new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(iso)) : '未知';
 const sourceUrl = url => /^https:\/\/(dealer\.yiche\.com|dealer\.autohome\.com\.cn|www\.dongchedi\.com)\//.test(url || '') ? escapeHtml(url) : '#';
 
 function canonicalModelName(model) {
@@ -352,8 +353,8 @@ function renderOverview() {
   renderOverviewSources();
   renderChanges();
   const last = data.runs.at(-1);
-  $('#hero-sync').textContent = last ? `最近巡检 ${timeText(last.finishedAt || last.at)}` : '等待首次采集';
-  $('#hero-interval').textContent = `每 ${data.config.intervalMinutes} 分钟`;
+  $('#hero-sync').textContent = staticSnapshot ? `快照发布 ${fullTimeText(data.publishedAt)}` : last ? `最近巡检 ${timeText(last.finishedAt || last.at)}` : '等待首次采集';
+  $('#hero-interval').textContent = staticSnapshot ? '在线仅显示已发布数据' : `每 ${data.config.intervalMinutes} 分钟`;
   const button = $('#sync-button');
   const dongchediBusy = ['queued', 'running'].includes(data.extensionControl?.state);
   button.disabled = staticSnapshot || data.syncing || dongchediBusy;
@@ -375,7 +376,7 @@ function renderCompare() {
   const pendingRows = pendingDongchediComparisons().filter(matchesFilters);
   const combinedRows = [...configurationRows, ...pendingRows];
   const modelCount = new Set(combinedRows.map(item => canonicalModelName(item.quote.model))).size;
-  $('#table-count').textContent = `显示 ${modelCount} 个车系 · ${configurationRows.length} 款配置${pendingRows.length ? ` · 懂车帝 ${pendingRows.length} 个车系等待具体配置` : ''} · 共 ${data.quotes.filter(q => q.granularity !== 'series').length} 条具体配置报价 · 页面每 5 秒同步最新采集结果`;
+  $('#table-count').textContent = `显示 ${modelCount} 个车系 · ${configurationRows.length} 款配置${pendingRows.length ? ` · 懂车帝 ${pendingRows.length} 个车系等待具体配置` : ''} · 共 ${data.quotes.filter(q => q.granularity !== 'series').length} 条具体配置报价 · ${staticSnapshot ? `快照发布 ${fullTimeText(data.publishedAt)}` : '页面每 5 秒同步最新采集结果'}`;
   $('#model-scope-pill').textContent = `上海 · ${model === 'all' ? '全部车型' : model}`;
   renderGroupedCompare(combinedRows);
 }
@@ -421,7 +422,7 @@ function renderRanking() {
     ['最大落后差额', formatYuan(maxGap), '锦仓店与市场最低价差'],
   ];
   $('#ranking-stats').innerHTML = stats.map(([label, value, note], index) => `<div class="ranking-stat-card tone-${index}"><span>${escapeHtml(label)}</span><b>${escapeHtml(value)}</b><small>${escapeHtml(note)}</small></div>`).join('');
-  $('#ranking-count').textContent = `显示 ${rows.length} 款配置 · ${allRows.filter(row => row.stale).length} 款含过期报价 · 同平台精确匹配 · 页面每 5 秒同步最新采集结果`;
+  $('#ranking-count').textContent = `显示 ${rows.length} 款配置 · ${allRows.filter(row => row.stale).length} 款含过期报价 · 同平台精确匹配 · ${staticSnapshot ? `快照发布 ${fullTimeText(data.publishedAt)}` : '页面每 5 秒同步最新采集结果'}`;
   $('#ranking-scope-pill').textContent = `上海锦仓店 · ${model === 'all' ? '全部车型' : model}`;
   if (!rows.length) {
     $('#ranking-table').innerHTML = '<div class="empty">当前筛选条件下没有配置。</div>';
@@ -529,6 +530,10 @@ async function refresh() {
     const response = await fetch(staticSnapshot ? './snapshot.json' : '/api/state', { cache: 'no-store' });
     if (!response.ok) throw new Error('无法读取数据');
     data = await response.json();
+    if (staticSnapshot) {
+      const newestQuote = data.quotes.map(quote => quote.collectedAt).filter(Boolean).sort().at(-1);
+      $('.snapshot-banner span').textContent = `快照发布：${fullTimeText(data.publishedAt)}；最近报价采集：${fullTimeText(newestQuote)}。网页每分钟检查是否发布了新快照。`;
+    }
     renderOverview();
     if (activeView === 'compare') renderCompare();
     if (activeView === 'ranking') renderRanking();
@@ -615,4 +620,4 @@ if (staticSnapshot) {
   document.querySelector('.topbar').insertAdjacentHTML('afterend', '<div class="snapshot-banner"><b>在线只读版</b><span>展示最近一次发布的数据快照；五分钟自动采集和设置修改仍在上海锦仓店本机运行。</span></div>');
 }
 refresh();
-setInterval(refresh, 5000);
+setInterval(refresh, staticSnapshot ? 60_000 : 5000);
