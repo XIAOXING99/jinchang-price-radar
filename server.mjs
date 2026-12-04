@@ -14,7 +14,32 @@ const PUBLIC = path.join(ROOT, 'public');
 const state = loadState();
 const PORT = Number(process.env.PRICE_RADAR_PORT || 8675);
 let syncPromise = null;
+let publishTimer = null;
+let publishing = false;
+let publishPending = false;
 const isExtension = request => /^chrome-extension:\/\/[a-z]{32}$/.test(request.headers.origin || '');
+
+function queueSnapshotPublish() {
+  if (publishing) { publishPending = true; return; }
+  clearTimeout(publishTimer);
+  publishTimer = setTimeout(() => {
+    publishing = true;
+    const child = spawn(process.execPath, [path.join(ROOT, 'scripts', 'publish-pages.mjs')], {
+      cwd: ROOT, windowsHide: true, env: process.env,
+    });
+    let output = '';
+    for (const stream of [child.stdout, child.stderr]) {
+      stream.on('data', chunk => { output = (output + chunk.toString()).slice(-3000); });
+    }
+    child.on('error', error => console.error(`线上快照发布失败：${error.message}`));
+    child.on('close', code => {
+      publishing = false;
+      if (code) console.error(`线上快照发布失败：${output.trim()}`);
+      else console.log(output.trim());
+      if (publishPending) { publishPending = false; queueSnapshotPublish(); }
+    });
+  }, 15_000);
+}
 
 function requestDongchediCollection(reason = '自动巡检') {
   const requestedAt = new Date().toISOString();
@@ -84,7 +109,10 @@ function startSync() {
   })().catch(error => {
     const run = state.runs.at(-1);
     if (run) { run.state = 'error'; run.message = error.message; run.finishedAt = new Date().toISOString(); }
-  }).finally(() => { state.syncing = false; syncPromise = null; saveState(state); });
+  }).finally(() => {
+    state.syncing = false; syncPromise = null; saveState(state);
+    if (state.runs.at(-1)?.successfulDealers > 0) queueSnapshotPublish();
+  });
   return true;
 }
 
@@ -137,6 +165,7 @@ const server = http.createServer(async (request, response) => {
         state.sources[`dongchedi:${dealer.id}`] = { state: 'ok', platform: 'dongchedi', dealerName: dealer.name,
           count: quotes.length, at, message: '已登录浏览器采集具体配置' };
         saveState(state);
+        if (!state.syncing) queueSnapshotPublish();
         return json(response, 200, { ok: true, count: quotes.length });
       }
       if (url.pathname === '/api/extension/command' && request.method === 'GET') {
