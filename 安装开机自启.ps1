@@ -1,16 +1,23 @@
-$ErrorActionPreference = 'Stop'
-$nodeCommand = Get-Command node -ErrorAction Stop
+﻿$ErrorActionPreference = 'Stop'
+Get-Command node -ErrorAction Stop | Out-Null
 $taskName = 'JinCangPriceRadar'
-$syncTaskName = 'JinCangPriceRadarSync'
-$scriptPath = Join-Path $PSScriptRoot 'server.mjs'
-$action = New-ScheduledTaskAction -Execute $nodeCommand.Source -Argument ('"' + $scriptPath + '"') -WorkingDirectory $PSScriptRoot
-$hourlyTriggers = 0..23 | ForEach-Object { New-ScheduledTaskTrigger -Daily -At ('{0:00}:00' -f $_) }
-$trigger = @((New-ScheduledTaskTrigger -AtLogOn -User ([System.Security.Principal.WindowsIdentity]::GetCurrent().Name))) + $hourlyTriggers
-$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -ExecutionTimeLimit ([TimeSpan]::Zero)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger $trigger -Settings $settings -Description '启动锦仓报价雷达本机服务及自动报价采集' -Force | Out-Null
-$syncScriptPath = Join-Path $PSScriptRoot 'sync-once.mjs'
-$syncAction = New-ScheduledTaskAction -Execute $nodeCommand.Source -Argument ('"' + $syncScriptPath + '"') -WorkingDirectory $PSScriptRoot
-$syncTriggers = 0..23 | ForEach-Object { New-ScheduledTaskTrigger -Daily -At ('{0:00}:00' -f $_) }
-$syncSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Minutes 10)
-Register-ScheduledTask -TaskName $syncTaskName -Action $syncAction -Trigger $syncTriggers -Settings $syncSettings -Description '每小时检查并按设定间隔采集易车和汽车之家公开报价' -Force | Out-Null
-Write-Host '已设置登录后启动网页服务，每小时检查服务是否需要重启，并按配置间隔自动采集报价。'
+$oldSyncTaskName = 'JinCangPriceRadarSync'
+$userName = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$wscript = Join-Path $env:WINDIR 'System32\wscript.exe'
+$launcher = Join-Path $PSScriptRoot '启动服务-静默.vbs'
+
+$action = New-ScheduledTaskAction -Execute $wscript -Argument ('//B //Nologo "' + $launcher + '"') -WorkingDirectory $PSScriptRoot
+$logonTrigger = New-ScheduledTaskTrigger -AtLogOn -User $userName
+$recoveryTrigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) `
+  -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Days 3650)
+$principal = New-ScheduledTaskPrincipal -UserId $userName -LogonType Interactive -RunLevel Limited
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -MultipleInstances IgnoreNew `
+  -ExecutionTimeLimit (New-TimeSpan -Minutes 2) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($logonTrigger, $recoveryTrigger) `
+  -Principal $principal -Settings $settings -Description '登录后静默启动锦仓报价雷达，每五分钟检查服务并在退出后恢复' -Force | Out-Null
+if (Get-ScheduledTask -TaskName $oldSyncTaskName -ErrorAction SilentlyContinue) {
+  Unregister-ScheduledTask -TaskName $oldSyncTaskName -Confirm:$false
+}
+Start-ScheduledTask -TaskName $taskName
+Write-Host '已启用静默登录启动与每五分钟服务恢复；采集间隔由报价雷达网页设置控制。'
